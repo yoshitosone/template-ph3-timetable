@@ -11,10 +11,11 @@ export type Course = {
     required: boolean;
 };
 
-const DAYS = ["", "月", "火", "水", "木", "金"];
+export const DAYS: Day[] = [1, 2, 3, 4, 5];
+export const DAY_NAMES: Record<Day, string> = { 1: "月", 2: "火", 3: "水", 4: "木", 5: "金" };
 
 export function formatCourse(c: Course): string {
-    return `${DAYS[c.day]}${c.period} ${c.name}（${c.room}／${c.teacher ?? "担当未定"}）`;
+    return `${DAY_NAMES[c.day]}${c.period} ${c.name}（${c.room}／${c.teacher ?? "担当未定"}）`;
 }
 
 export function coursesOnDay(courses: Course[], day: Day): Course[] {
