@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthApiController;
 use App\Http\Controllers\CourseApiController;
 use App\Http\Controllers\MeEntryApiController;
+use App\Http\Controllers\ReviewApiController;
 
 // ここに書いたルートは、URL の頭に /api が付く（/user なら /api/user）。
 // W5 から、画面（React）に JSON を返すルートをここに足していく。
@@ -21,6 +22,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me/entries', [MeEntryApiController::class, 'index']);
     Route::post('/me/entries', [MeEntryApiController::class, 'store']);
     Route::delete('/me/entries/{id}', [MeEntryApiController::class, 'destroy'])->whereNumber('id');
+
+    // W12: レビューを書く（承認された学生だけ）・消す（本人か職員だけ）。許すかどうかはコントローラーで決める
+    Route::post('/courses/{course}/reviews', [ReviewApiController::class, 'store'])->whereNumber('course');
+    Route::delete('/reviews/{review}', [ReviewApiController::class, 'destroy'])->whereNumber('review');
 });
 
 Route::get('/courses', [CourseApiController::class, 'index']);

@@ -1,8 +1,10 @@
+import type { AuthState } from "../api/auth.ts";
 import type { CourseDetailData } from "../api/courses.ts";
+import { ReviewSection } from "./ReviewSection.tsx";
 
-type Props = { course: CourseDetailData };
+type Props = { course: CourseDetailData; auth: AuthState };
 
-export function CourseDetail({ course }: Props) {
+export function CourseDetail({ course, auth }: Props) {
   return (
     <section className="rounded border p-3">
       <h2 className="text-lg font-bold">{course.name}</h2>
@@ -21,19 +23,7 @@ export function CourseDetail({ course }: Props) {
         </ul>
       )}
 
-      <h3 className="mt-3 font-bold">レビュー</h3>
-      {course.reviews.length === 0 ? (
-        <p>まだレビューはありません</p>
-      ) : (
-        <ul className="space-y-2">
-          {course.reviews.map((review) => (
-            <li key={review.id} className="rounded border p-2 text-sm">
-              <p className="whitespace-pre-wrap">{review.body}</p>
-              <p className="text-gray-600">{review.author}（{review.created_at}）</p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ReviewSection key={course.id} courseId={course.id} initialReviews={course.reviews} auth={auth} />
     </section>
   );
 }
