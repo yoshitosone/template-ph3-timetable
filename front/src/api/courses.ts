@@ -42,7 +42,7 @@ export async function fetchCourses(): Promise<LoadState> {
   return { status: "success", courses: body.data };
 }
 
-export type Review = { id: number; body: string; author: string; created_at: string };
+export type Review = { id: number; user_id: number; body: string; author: string; created_at: string };
 export type CourseDetailData = Course & { tags: string[]; reviews: Review[] };
 
 export type DetailState =
@@ -57,6 +57,7 @@ function isReview(value: unknown): value is Review {
   if (typeof value !== "object" || value === null) { return false; }
   if (Array.isArray(value)) { return false; }
   if (!("id" in value) || typeof value.id !== "number") { return false; }
+  if (!("user_id" in value) || typeof value.user_id !== "number") { return false; }
   if (!("body" in value) || typeof value.body !== "string") { return false; }
   if (!("author" in value) || typeof value.author !== "string") { return false; }
   if (!("created_at" in value) || typeof value.created_at !== "string") { return false; }

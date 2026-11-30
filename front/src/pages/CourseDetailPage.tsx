@@ -42,7 +42,7 @@ export function CourseDetailPage() {
       {courseId !== null && detail.status === "error" && <p>授業を読み込めませんでした</p>}
       {courseId !== null && detail.status === "invalid-data" && <p>授業のデータに不備があります</p>}
       {courseId !== null && detail.status === "not-found" && <p>授業が見つかりません</p>}
-      {courseId !== null && detail.status === "success" && <CourseDetail course={detail.course} />}
+      {courseId !== null && detail.status === "success" && <CourseDetail course={detail.course} auth={auth} />}
     </main>
   );
 }

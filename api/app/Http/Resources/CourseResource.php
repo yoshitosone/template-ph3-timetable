@@ -27,6 +27,7 @@ class CourseResource extends JsonResource
             'tags' => $this->whenLoaded('tags', fn () => $this->tags->pluck('name')),
             'reviews' => $this->whenLoaded('reviews', fn () => $this->reviews->map(fn ($review) => [
             'id' => $review->id,
+            'user_id' => $review->user_id,
             'body' => $review->body,
             'author' => $review->user->name,
             'created_at' => $review->created_at,
