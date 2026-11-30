@@ -2,11 +2,11 @@ import type { Course } from "../types.ts";
 import { DAYS, DAY_NAMES } from "../w01/timetable.ts";
 import { PeriodCell } from "./PeriodCell.tsx";
 
-type Props = { courses: Course[] };
+type Props = { courses: Course[]; onSelect?: (id: number) => void };
 
 const PERIODS = [1, 2, 3, 4, 5, 6];
 
-export function TimetableGrid({ courses }: Props) {
+export function TimetableGrid({ courses, onSelect }: Props) {
   return (
     <div className="overflow-x-auto">
       <table className="min-w-[640px] w-full border-collapse">
@@ -26,6 +26,7 @@ export function TimetableGrid({ courses }: Props) {
                 <PeriodCell
                   key={day}
                   courses={courses.filter((course) => course.day === day && course.period === period)}
+                  onSelect={onSelect}
                 />
               ))}
             </tr>
