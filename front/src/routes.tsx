@@ -1,5 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { Layout } from "./pages/Layout.tsx";
+import { RequireLogin } from "./pages/RequireLogin.tsx";
+import { LoginPage } from "./pages/LoginPage.tsx";
 import { MyTimetablePage } from "./pages/MyTimetablePage.tsx";
 import { CourseListPage } from "./pages/CourseListPage.tsx";
 import { CourseDetailPage } from "./pages/CourseDetailPage.tsx";
@@ -12,11 +14,19 @@ export const router = createBrowserRouter([
     path: "/",
     element: <Layout />,
     children: [
-      { index: true, element: <MyTimetablePage /> },
+      // ログインしていなくても見られる画面
+      { path: "login", element: <LoginPage /> },
       { path: "courses", element: <CourseListPage /> },
-      { path: "courses/new", element: <CourseCreatePage /> },
       { path: "courses/:id", element: <CourseDetailPage /> },
-      { path: "courses/:id/edit", element: <CourseEditPage /> },
+      // ログインが要る画面（RequireLogin の中に入れる）
+      {
+        element: <RequireLogin />,
+        children: [
+          { index: true, element: <MyTimetablePage /> },
+          { path: "courses/new", element: <CourseCreatePage /> },
+          { path: "courses/:id/edit", element: <CourseEditPage /> },
+        ],
+      },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

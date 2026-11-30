@@ -1,5 +1,6 @@
 import { isCourse } from "../w02/api.ts";
 import type { Course } from "../types.ts";
+import { apiFetch } from "./client";
 
 export type LoadState =
   | { status: "loading" }
@@ -12,7 +13,7 @@ export type LoadState =
 export async function fetchCourses(): Promise<LoadState> {
   let response: Response;
   try {
-    response = await fetch("/api/courses");
+    response = await apiFetch("/api/courses");
   } catch {
     return { status: "network-error" };
   }
@@ -74,7 +75,7 @@ function isCourseDetail(value: unknown): value is CourseDetailData {
 export async function fetchCourseDetail(id: number): Promise<DetailState> {
   let response: Response;
   try {
-    response = await fetch(`/api/courses/${id}`);
+    response = await apiFetch(`/api/courses/${id}`);
   } catch {
     return { status: "network-error" };
   }
@@ -152,7 +153,7 @@ export async function submitCourse(values: CourseFormValues, id?: number): Promi
 
   let response: Response;
   try {
-    response = await fetch(url, {
+    response = await apiFetch(url, {
       method,
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(payload),
