@@ -49,7 +49,8 @@ export type DetailState =
   | { status: "success"; course: CourseDetailData }
   | { status: "invalid-data" }
   | { status: "error" }
-  | { status: "network-error" };
+  | { status: "network-error" }
+  | { status: "not-found" };
 
 function isReview(value: unknown): value is Review {
   if (typeof value !== "object" || value === null) { return false; }
@@ -76,6 +77,9 @@ export async function fetchCourseDetail(id: number): Promise<DetailState> {
     response = await fetch(`/api/courses/${id}`);
   } catch {
     return { status: "network-error" };
+  }
+  if (response.status === 404) {
+    return { status: "not-found" };
   }
   if (!response.ok) {
     return { status: "error" };
