@@ -40,4 +40,4 @@ INSERT INTO courses (code, name, teacher, day, period, room, credits, required) 
 ('AI260', '人工知能概論', '小川 拓', 2, 1, 'J101', 2, FALSE),
 ('LW110', '法学入門', '森下 隆', 1, 2, 'A101', 2, FALSE),
 ('BZ120', '簿記演習', '藤田 剛', 3, 4, 'A202', 2, FALSE),
-('ART100', '美術史', '中島 葉月', 4, 1, 'B101', 2, FALSE);
+('ART100', '美術史', '中島 葉月', 4, 1, 'B102', 2, FALSE);
