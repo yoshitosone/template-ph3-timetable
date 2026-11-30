@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthApiController;
 use App\Http\Controllers\CourseApiController;
+use App\Http\Controllers\CourseCsvController;
 use App\Http\Controllers\MeEntryApiController;
 use App\Http\Controllers\ReviewApiController;
 
@@ -36,4 +37,7 @@ Route::get('/courses/{course}', [CourseApiController::class, 'show'])->whereNumb
 Route::middleware(['auth:sanctum', 'can:manage-courses'])->group(function () {
     Route::post('/courses', [CourseApiController::class, 'store']);
     Route::patch('/courses/{course}', [CourseApiController::class, 'update'])->whereNumber('course');
+
+    // 要望4: 授業を CSV で取り出す（職員だけ）
+    Route::get('/courses.csv', [CourseCsvController::class, 'index']);
 });
