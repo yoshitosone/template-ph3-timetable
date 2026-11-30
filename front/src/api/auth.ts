@@ -2,12 +2,17 @@ import type { Course } from "../types.ts";
 import { isCourse } from "../w02/api.ts";
 import { apiFetch } from "./client.ts";
 
-export type User = { id: number; name: string; email: string };
+export type User = { id: number; name: string; email: string; is_admin: boolean };
 
 // ① ログイン状態の型（自分で書く）。
 //    「確認中」「ログインしていない」「ログイン中（User を持つ）」の3つを、1つの型で表す。
 //    Layout などで useState<AuthState> として使う
 export type AuthState = "checking" | "not-logged-in" | { "logged-in": User };
+
+// 職員（教務課）かどうか。画面の出し分けに使う（API が最後に止めるので、これは見た目だけ）
+export function isAdmin(auth: AuthState): boolean {
+  return typeof auth === "object" && auth["logged-in"].is_admin;
+}
 
 // ② 「ログインしていない」を表す HTTP ステータス（自分で入れる）
 const UNAUTHORIZED = 401;
@@ -17,7 +22,8 @@ function isUser(value: unknown): value is User {
   return (
     "id" in value && typeof value.id === "number" &&
     "name" in value && typeof value.name === "string" &&
-    "email" in value && typeof value.email === "string"
+    "email" in value && typeof value.email === "string" &&
+    "is_admin" in value && typeof value.is_admin === "boolean"
   );
 }
 

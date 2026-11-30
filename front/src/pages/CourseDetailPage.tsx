@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useOutletContext, useParams } from "react-router";
+import { isAdmin } from "../api/auth.ts";
 import { fetchCourseDetail } from "../api/courses.ts";
 import type { DetailState } from "../api/courses.ts";
 import { CourseDetail } from "../components/CourseDetailData.tsx";
+import type { LayoutContext } from "./Layout.tsx";
 
 export function CourseDetailPage() {
   const { id } = useParams();
+  const { auth } = useOutletContext<LayoutContext>();
   const [detail, setDetail] = useState<DetailState>({ status: "loading" });
 
   // 数字だけの id は数にする。それ以外(undefined、"abc"、"1.5"、"-1" など)は null
@@ -30,7 +33,7 @@ export function CourseDetailPage() {
   return (
     <main className="p-4">
       <Link to="/courses" className="underline">一覧へ戻る</Link>
-      {courseId !== null && detail.status === "success" && (
+      {courseId !== null && detail.status === "success" && isAdmin(auth) && (
         <Link to={`/courses/${courseId}/edit`} className="ml-4 underline">この授業を更新する</Link>
       )}
       {courseId === null && <p>授業が見つかりません</p>}

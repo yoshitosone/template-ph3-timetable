@@ -28,7 +28,7 @@ export function CourseDetail({ course }: Props) {
         <ul className="space-y-2">
           {course.reviews.map((review) => (
             <li key={review.id} className="rounded border p-2 text-sm">
-              <p>{review.body}</p>
+              <p className="whitespace-pre-wrap">{review.body}</p>
               <p className="text-gray-600">{review.author}（{review.created_at}）</p>
             </li>
           ))}

@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useOutletContext, useSearchParams } from "react-router";
+import { isAdmin } from "../api/auth.ts";
 import { fetchCourses } from "../api/courses.ts";
 import type { LoadState } from "../api/courses.ts";
 import { TimetableGrid } from "../components/TimetableGrid.tsx";
 import { DAYS, DAY_NAMES } from "../w01/timetable.ts";
+import type { LayoutContext } from "./Layout.tsx";
 
 export function CourseListPage() {
   const navigate = useNavigate();
+  const { auth } = useOutletContext<LayoutContext>();
   const [searchParams] = useSearchParams();
   const [loadState, setLoadState] = useState<LoadState>({ status: "loading" });
 
@@ -24,9 +27,11 @@ export function CourseListPage() {
 
   return (
     <main className="p-4">
-      <p className="mb-2">
-        <Link to="/courses/new" className="underline">授業を登録する</Link>
-      </p>
+      {isAdmin(auth) && (
+        <p className="mb-2">
+          <Link to="/courses/new" className="underline">授業を登録する</Link>
+        </p>
+      )}
       <nav className="mb-2 flex gap-2">
         <Link to="/courses" className="underline">全部</Link>
         {DAYS.map((d) => (
