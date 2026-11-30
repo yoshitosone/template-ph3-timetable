@@ -30,6 +30,9 @@ export function CourseDetailPage() {
   return (
     <main className="p-4">
       <Link to="/courses" className="underline">一覧へ戻る</Link>
+      {courseId !== null && detail.status === "success" && (
+        <Link to={`/courses/${courseId}/edit`} className="ml-4 underline">この授業を更新する</Link>
+      )}
       {courseId === null && <p>授業が見つかりません</p>}
       {courseId !== null && detail.status === "loading" && <p>読み込み中</p>}
       {courseId !== null && detail.status === "network-error" && <p>通信できませんでした</p>}

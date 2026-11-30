@@ -9,7 +9,8 @@ class Course extends Model
     // courses は大学の授業データ。created_at・updated_at の列はない
     protected $table = 'courses';
 
-    public $timestamps = false;
+    public $timestamps = false;   
+    protected $fillable = ['code', 'name', 'teacher', 'day', 'period', 'room', 'credits', 'required'];
 
     public function entries()
     {
