@@ -24,7 +24,7 @@ class CourseApiController extends Controller
 
     public function show(Course $course)
     {
-        $course->load('tags');
+        $course->load(['tags', 'reviews.user']);
         return new CourseResource($course);
     }
 }

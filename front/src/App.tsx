@@ -1,13 +1,38 @@
-import { useState } from "react";
-import courses from "./data/courses.json";
-import { isCourse } from "./w02/api.ts";
+import { useEffect, useState } from "react";
+import { fetchCourses, fetchCourseDetail } from "./api/courses.ts";
+import type { LoadState, DetailState } from "./api/courses.ts";
+import { CourseDetail } from "./components/CourseDetailData.tsx";
 import type { Course } from "./types.ts";
 import { DAY_NAMES } from "./w01/timetable.ts";
 import { TimetableGrid } from "./components/TimetableGrid.tsx";
 import { AddCourseForm } from "./components/AddCourseForm.tsx";
 
 export default function App() {
-  const validCourses = courses.filter(isCourse);
+  const [loadState, setLoadState] = useState<LoadState>({ status: "loading" });
+
+  useEffect(() => {
+    fetchCourses().then((state) => setLoadState(state));
+  }, []);
+
+  const apiCourses = loadState.status === "success" ? loadState.courses : [];
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [detail, setDetail] = useState<DetailState>({ status: "loading" });
+
+  useEffect(() => {
+    if (selectedId === null) {
+      return;
+    }
+    let ignore = false;
+    setDetail({ status: "loading" });
+    fetchCourseDetail(selectedId).then((state) => {
+      if (!ignore) {
+        setDetail(state);
+      }
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [selectedId]);
 
   const [myCourses, setMyCourses] = useState<Course[]>([]);   
   const [notice, setNotice] = useState<string | null>(null);    
@@ -30,7 +55,27 @@ export default function App() {
 
   return (
     <main className="p-4">
-      <AddCourseForm courses={validCourses} onAdd={handleAdd} />
+      <div className="flex gap-4">
+        <div className="flex-1">
+          {loadState.status === "loading" && <p>読み込み中</p>}
+          {loadState.status === "network-error" && <p>通信できませんでした</p>}
+          {loadState.status === "error" && <p>授業を読み込めませんでした</p>}
+          {loadState.status === "invalid-data" && <p>授業のデータに不備があります</p>}
+          {loadState.status === "empty" && <p>授業はまだありません</p>}
+          {loadState.status === "success" && (
+            <TimetableGrid courses={loadState.courses} onSelect={setSelectedId} />
+          )}
+        </div>
+
+        <div className="w-80">
+          {selectedId !== null && detail.status === "loading" && <p>読み込み中</p>}
+          {selectedId !== null && detail.status === "network-error" && <p>通信できませんでした</p>}
+          {selectedId !== null && detail.status === "error" && <p>授業を読み込めませんでした</p>}
+          {selectedId !== null && detail.status === "invalid-data" && <p>授業のデータに不備があります</p>}
+          {detail.status === "success" && <CourseDetail course={detail.course} />}
+        </div>
+      </div>
+      <AddCourseForm courses={apiCourses} onAdd={handleAdd} />
 
       {notice !== null && <p className="mb-2 text-red-600">{notice}</p>}
 
