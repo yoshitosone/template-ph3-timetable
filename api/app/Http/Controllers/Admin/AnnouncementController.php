@@ -6,12 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Mail\AnnouncementMail;
 use App\Models\Course;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 
 class AnnouncementController extends Controller
 {
     public function store(Request $request, Course $course)
     {
+        // 自分の学部の授業にだけ出せる（他学部・全学共通は 403）
+        Gate::authorize('manage-course', $course);
+
         $request->validate(
             ['title' => 'required|string|max:50', 'body' => 'required|string|max:1000'],
             [

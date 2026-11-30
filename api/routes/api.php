@@ -38,6 +38,7 @@ Route::middleware(['auth:sanctum', 'can:manage-courses'])->group(function () {
     Route::post('/courses', [CourseApiController::class, 'store']);
     Route::patch('/courses/{course}', [CourseApiController::class, 'update'])->whereNumber('course');
 
-    // 要望4: 授業を CSV で取り出す（職員だけ）
-    Route::get('/courses.csv', [CourseCsvController::class, 'index']);
 });
+
+// 要望4: 授業を CSV で取り出す。要望5で、教務課（学部が空の職員）だけにした（学部の職員は 403）
+Route::get('/courses.csv', [CourseCsvController::class, 'index'])->middleware(['auth:sanctum', 'can:head-office']);

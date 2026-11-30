@@ -8,6 +8,12 @@ use Illuminate\Validation\Validator;
 
 class UpdateCourseRequest extends StoreCourseRequest
 {
+    public function authorize(): bool
+    {
+        // 自分の学部の授業だけ（他学部・全学共通は 403）。学部を変えようとしても 403
+        return $this->user()->canManageCourse($this->route('course')) && $this->facultyAllowed();
+    }
+
     public function rules(): array
     {
         $course = $this->route('course');
@@ -27,6 +33,7 @@ class UpdateCourseRequest extends StoreCourseRequest
             'credits'  => ['sometimes', 'required', 'integer', 'between:1,4'],
             'required' => ['sometimes', 'required', 'boolean'],
             'room'     => $roomRules,
+            'faculty'  => ['sometimes', 'nullable', 'string', Rule::in(Course::FACULTIES)],
         ];
     }
 
