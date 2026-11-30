@@ -1,4 +1,5 @@
 import { createBrowserRouter } from "react-router";
+import type { RouteObject } from "react-router";
 import { Layout } from "./pages/Layout.tsx";
 import { RequireLogin } from "./pages/RequireLogin.tsx";
 import { LoginPage } from "./pages/LoginPage.tsx";
@@ -10,7 +11,8 @@ import { CourseCreatePage } from "./pages/CourseCreatePage.tsx";
 import { CourseEditPage } from "./pages/CourseEditPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 
-export const router = createBrowserRouter([
+// 画面のテスト（createMemoryRouter）でも同じ道筋を使えるように、道筋だけを分けて export する
+export const routes: RouteObject[] = [
   {
     path: "/",
     element: <Layout />,
@@ -37,4 +39,6 @@ export const router = createBrowserRouter([
       { path: "*", element: <NotFoundPage /> },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);
