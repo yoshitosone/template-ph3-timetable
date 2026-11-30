@@ -6,13 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\TimetableEntry;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class EntryApprovalController extends Controller
 {
     public function index()
     {
         // 申請中の行を古い順に。授業ごとの承認済みの人数も一緒に数える
+        // 学部の職員には、自分の学部の授業の申請だけを出す（教務課にはすべて）
+        $faculty = request()->user()->faculty;
+        $inScope = fn ($query) => $faculty === null ? $query : $query->where('faculty', $faculty);
+
         $pending = TimetableEntry::where('status', 'pending')
+            ->whereHas('course', $inScope)
             ->with(['user', 'course' => function ($query) {
                 $query->withCount('students');
             }])
@@ -20,6 +26,7 @@ class EntryApprovalController extends Controller
             ->get();
         // 承認・却下が決まった行を、新しい順に10件
         $decided = TimetableEntry::where('status', '!=', 'pending')
+            ->whereHas('course', $inScope)
             ->with(['user', 'course'])
             ->latest('decided_at')
             ->limit(10)
@@ -30,6 +37,9 @@ class EntryApprovalController extends Controller
 
     public function approve(TimetableEntry $entry)
     {
+        // 自分の学部の授業の申請だけ（他学部・全学共通は 403）
+        Gate::authorize('manage-course', $entry->course);
+
         // 数える・確かめる・書き換えるを、1つのトランザクションの中で行う
         return DB::transaction(function () use ($entry) {
             // 授業の行をロックする。同じ授業を承認しようとするほかのリクエストは、このトランザクションが終わるまで待つ
@@ -55,6 +65,8 @@ class EntryApprovalController extends Controller
 
     public function reject(TimetableEntry $entry)
     {
+        Gate::authorize('manage-course', $entry->course);
+
         return DB::transaction(function () use ($entry) {
             $entry = TimetableEntry::lockForUpdate()->findOrFail($entry->id);
 

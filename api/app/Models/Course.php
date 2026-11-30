@@ -10,7 +10,10 @@ class Course extends Model
     protected $table = 'courses';
 
     public $timestamps = false;   
-    protected $fillable = ['code', 'name', 'teacher', 'day', 'period', 'room', 'credits', 'required'];
+    protected $fillable = ['code', 'name', 'teacher', 'day', 'period', 'room', 'credits', 'required', 'faculty'];
+
+    // 学部の一覧（決め打ち）。授業の faculty が空（NULL）なら全学共通
+    public const FACULTIES = ['情報学部', '経済学部'];
 
     public function entries()
     {

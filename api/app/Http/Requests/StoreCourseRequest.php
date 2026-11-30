@@ -10,7 +10,18 @@ class StoreCourseRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        // 学部の職員が、自分の学部とちがう学部（全学共通＝空も含む）を送ったときは 403
+        return $this->facultyAllowed();
+    }
+
+    protected function facultyAllowed(): bool
+    {
+        $user = $this->user();
+        if ($user->faculty === null || ! $this->has('faculty')) {
+            return true;
+        }
+
+        return $this->input('faculty') === $user->faculty;
     }
 
     public function rules(): array
@@ -24,6 +35,7 @@ class StoreCourseRequest extends FormRequest
             'room'     => ['required', 'string', Rule::exists('rooms', 'code')],
             'credits'  => ['required', 'integer', 'between:1,4'],
             'required' => ['required', 'boolean'],
+            'faculty'  => ['nullable', 'string', Rule::in(Course::FACULTIES)],
         ];
     }
 
@@ -51,6 +63,7 @@ class StoreCourseRequest extends FormRequest
             'credits.between'  => '単位数は1〜4で入力してください',
             'required.required' => '必修かどうかを指定してください',
             'required.boolean'  => '必修かどうかは真偽値で指定してください',
+            'faculty.in'        => '学部は「情報学部」「経済学部」のどれかにしてください',
         ];
     }
 

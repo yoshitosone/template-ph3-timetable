@@ -49,6 +49,17 @@ class UserFactory extends Factory
     /**
      * W11：教務課の職員（is_admin が真）。User::factory()->admin()->create() のように使う
      */
+    /**
+     * 要望5：学部の職員（is_admin が真で、学部がある）。User::factory()->staff('情報学部')->create() のように使う
+     */
+    public function staff(string $faculty): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_admin' => true,
+            'faculty' => $faculty,
+        ]);
+    }
+
     public function admin(): static
     {
         return $this->state(fn (array $attributes) => [

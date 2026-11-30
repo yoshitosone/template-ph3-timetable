@@ -36,6 +36,8 @@ class CourseApiController extends Controller
     public function store(StoreCourseRequest $request)
     {
         $data = $request->validated();
+        // 学部の職員が登録した授業は、その職員の学部の授業になる。教務課は、送った学部（なければ全学共通）
+        $data['faculty'] = $request->user()->faculty ?? ($data['faculty'] ?? null);
         try {
             // 同時に同じコマへ入れようとしたとき、後から入れる方は DB の制約（unique）で止まる。500 にせず、422 に変えて返す
             $course = DB::transaction(fn () => Course::create($data));
@@ -48,6 +50,10 @@ class CourseApiController extends Controller
     public function update(UpdateCourseRequest $request, Course $course)
     {
         $data = $request->validated();
+        // 学部の職員は、授業の学部を変えられない（ここまで来るのは、変えない値を送った場合だけ）
+        if ($request->user()->faculty !== null) {
+            unset($data['faculty']);
+        }
         $room = $data['room'] ?? $course->room;
         $day = (int) ($data['day'] ?? $course->day);
         $period = (int) ($data['period'] ?? $course->period);
