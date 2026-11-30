@@ -15,8 +15,8 @@ Route::post('/login', [AuthApiController::class, 'login']);
 // auth:sanctum は、ログインしていなければ 401 を返す
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthApiController::class, 'logout']);
-    // ⑩ 返すのは id・name・email だけ（パスワードのハッシュなどは出さない）
-    Route::get('/user', fn (Request $request) => $request->user()->only(['id', 'name', 'email']));
+    // 返すのは id・name・email・is_admin だけ（パスワードのハッシュなどは出さない）
+    Route::get('/user', fn (Request $request) => $request->user()->only(['id', 'name', 'email', 'is_admin']));
 
     Route::get('/me/entries', [MeEntryApiController::class, 'index']);
     Route::post('/me/entries', [MeEntryApiController::class, 'store']);
@@ -25,5 +25,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
 Route::get('/courses', [CourseApiController::class, 'index']);
 Route::get('/courses/{course}', [CourseApiController::class, 'show'])->whereNumber('course');
-Route::post('/courses', [CourseApiController::class, 'store']);
-Route::patch('/courses/{course}', [CourseApiController::class, 'update'])->whereNumber('course');
+
+// W10: 登録・更新は職員だけ。ログインしていなければ 401、職員でなければ 403
+// ② 2つ目は、Gate「manage-courses」で止めるミドルウェア（can: に Gate の名前を続ける）
+Route::middleware(['auth:sanctum', 'can:manage-courses'])->group(function () {
+    Route::post('/courses', [CourseApiController::class, 'store']);
+    Route::patch('/courses/{course}', [CourseApiController::class, 'update'])->whereNumber('course');
+});
