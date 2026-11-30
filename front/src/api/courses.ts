@@ -99,3 +99,110 @@ export async function fetchCourseDetail(id: number): Promise<DetailState> {
   }
   return { status: "success", course: body.data };
 }
+
+export type CourseFormValues = {
+  code: string;
+  name: string;
+  teacher: string;
+  day: string;
+  period: string;
+  room: string;
+  credits: string;
+  required: boolean;
+};
+
+export type FieldName = "code" | "name" | "teacher" | "day" | "period" | "room" | "credits" | "required";
+export type FieldErrors = Partial<Record<FieldName, string[]>>;
+
+export type SubmitResult =
+  | { status: "success"; id: number }
+  | { status: "invalid"; errors: FieldErrors }
+  | { status: "error" }
+  | { status: "network-error" };
+
+const FIELD_NAMES: FieldName[] = ["code", "name", "teacher", "day", "period", "room", "credits", "required"];
+
+function isFieldName(value: string): value is FieldName {
+  return FIELD_NAMES.some((name) => name === value);
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+// 空の文字は null にする(Number("") は 0 になり、「必須」ではなく範囲のエラーになるため)
+function toNumberOrNull(value: string): number | null {
+  return value === "" ? null : Number(value);
+}
+
+export async function submitCourse(values: CourseFormValues, id?: number): Promise<SubmitResult> {
+  const payload = {
+    code: values.code,
+    name: values.name,
+    teacher: values.teacher,
+    day: toNumberOrNull(values.day),
+    period: toNumberOrNull(values.period),
+    room: values.room,
+    credits: toNumberOrNull(values.credits),
+    required: values.required,
+  };
+
+  const url = id === undefined ? "/api/courses" : `/api/courses/${id}`;
+  const method = id === undefined ? "POST" : "PATCH";
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    return { status: "network-error" };
+  }
+
+  // ① 422 のとき: 本文の errors を読み、{ status: "invalid", errors } を返す
+  // ② 422 以外で、response.ok でないとき: { status: "error" }
+  // ③ 成功のとき: 本文の data.id を読み、{ status: "success", id } を返す
+  //    読めなければ { status: "error" }
+  if (response.status === 422) {
+    let body: unknown;
+    try {
+      body = await response.json();
+    } catch {
+      return { status: "error" };
+    }
+    if (typeof body !== "object" || body === null) {
+      return { status: "error" };
+    }
+    if (!("errors" in body) || typeof body.errors !== "object" || body.errors === null) {
+      return { status: "error" };
+    }
+    const errors: FieldErrors = {};
+    for (const [key, value] of Object.entries(body.errors)) {
+      if (isFieldName(key) && isStringArray(value)) {
+        errors[key] = value;
+      }
+    }
+    return { status: "invalid", errors };
+  }
+  if (!response.ok) {
+    return { status: "error" };
+  }
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    return { status: "error" };
+  }
+  if (typeof body !== "object" || body === null) {
+    return { status: "error" };
+  }
+  if (!("data" in body) || typeof body.data !== "object" || body.data === null) {
+    return { status: "error" };
+  }
+  if (!("id" in body.data) || typeof body.data.id !== "number") {
+    return { status: "error" };
+  }
+  return { status: "success", id: body.data.id };
+}

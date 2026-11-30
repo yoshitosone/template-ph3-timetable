@@ -24,6 +24,9 @@ export function CourseListPage() {
 
   return (
     <main className="p-4">
+      <p className="mb-2">
+        <Link to="/courses/new" className="underline">授業を登録する</Link>
+      </p>
       <nav className="mb-2 flex gap-2">
         <Link to="/courses" className="underline">全部</Link>
         {DAYS.map((d) => (
